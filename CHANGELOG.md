@@ -1,5 +1,9 @@
 # Changelog
 
+- 2026-11-30 **1.1.2**
+    - The architecture of the image is documented, with diagrams
+    - The build and test commands of the README can be pasted into a terminal as they stand
+
 - 2026-09-26 **1.1.1**
     - The image is published for amd64 and arm64 under one tag, built and published automatically on every change and every week
     - Image build no longer emits warnings (modernized instruction format)
