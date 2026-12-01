@@ -109,6 +109,8 @@ final --> tags : published by the workflow
 
 ### 7.1 Publishing Infrastructure
 
+Architecture tags include the GitHub run ID: `latest-run<run-id>-amd64` and `latest-run<run-id>-arm64`. Other image variants use the same pattern. These staging tags remain in the registry after publication; the published runtime tags keep their existing names.
+
 ![Deployment](deployment.svg)
 
 <details>
@@ -123,8 +125,8 @@ node "CI service" [[#ci-service]] {
   node "runner deploy" as join
 }
 node "Image registry" [[#image-registry]] {
-  artifact "latest-amd64" as ta
-  artifact "latest-arm64" as tr
+  artifact "latest-run<run-id>-amd64" as ta
+  artifact "latest-run<run-id>-arm64" as tr
   artifact "latest, YYYYMMDD, version" as all
 }
 amd --> ta : push
