@@ -1,3 +1,6 @@
+- 2026-12-01 **1.1.4**
+    - A push cancels the running pipeline of an earlier commit of the same branch
+
 - 2026-12-01 **1.1.3**
     - Documentation separates runtime usage from development and distinguishes earlier size measurements from current builds
 
