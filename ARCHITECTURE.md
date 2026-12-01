@@ -7,11 +7,11 @@
 
 ### 1.1 Requirements Overview
 
-The author of a Python application builds it in `mwaeckerlin/python-build`, then starts the final stage with `FROM mwaeckerlin/python` and copies `/app` and the installed packages into it. The container runs `python main.py` in `/app` as the unprivileged user `somebody`; another script is a `CMD` with the script only, because `python` is the entrypoint. The image contains no shell, no package manager and no pip, and is published for amd64 and arm64 on the [image registry](#image-registry). The features are listed in [FEATURES.md](FEATURES.md).
+A Python image author builds the application in `mwaeckerlin/python-build` and copies the application and installed packages into a final stage on this image. The default command runs `python main.py` as `somebody` in `/app`. A derived image selects another script with `CMD`. This runtime contains no shell, package manager or pip, and is published for amd64 and arm64 on the [image registry](#image-registry). [FEATURES.md](FEATURES.md) lists the supported behaviour.
 
 ### 1.2 Quality Goals
 
-1. **Headless:** nothing in the image runs but `python`.
+1. **Headless:** the image contains Python and its runtime dependencies, with no shell or package manager.
 2. **Complete standard library:** every standard module that loads a shared library finds it.
 3. **Unprivileged:** the application runs as `somebody` in `/app`.
 
@@ -36,7 +36,7 @@ The author of a Python application builds it in `mwaeckerlin/python-build`, then
 
 ### 3.1 Business Context
 
-Application images name this image in their final `FROM`; the image knows nothing of them.
+Application images select this runtime base in their final `FROM`. Their code and installed packages remain in their own repositories.
 
 ### 3.2 Technical Context
 
@@ -155,7 +155,7 @@ The libraries are read with `ldd` from the interpreter and every `.so` file at b
 
 | Scenario | Measure |
 | --- | --- |
-| An attacker reaches code execution | `tests/image-contract.sh`: no `sh`, `bash`, `busybox`, `perl` |
+| An additional interpreter is started | `tests/image-contract.sh`: no `sh`, `bash`, `busybox`, `perl` |
 | A script uses the native modules | `tests/config-contract.sh`: `ssl`, `sqlite3`, `hashlib`, `zlib` and `ctypes` import, an SQLite database opens |
 | An application starts without `CMD` | `tests/config-contract.sh`: `main.py` runs as `somebody` in `/app` |
 | An application names another script | `tests/config-contract.sh`: `CMD ["other.py"]` runs |

@@ -1,10 +1,14 @@
-# Docker Image to Run Python Software
+# Python runtime
 
-This is a minimalistic, highly optimized and secure image to run Python software. Use it in the last build step when building docker images for your Python project using [mwaeckerlin/python-build](https://github.com/mwaeckerlin/python-build).
+**Run Python applications with their libraries and an unprivileged user.**
 
-This image contains only Python and its direct dependencies, so it is about 51MB, while the official Python image of the Docker Hub library is 925MB. It has no shell, no package manager and no pip, runs as the unprivileged user `somebody` in `/app`, and is published for `linux/amd64` and `linux/arm64`.
+`mwaeckerlin/python` is a production runtime base for the final stage of a multi-stage build. It contains Python and its direct dependencies, with no shell, package manager or pip. Applications run as `somebody` in `/app`. The image is published for `linux/amd64` and `linux/arm64`.
 
-## Usage
+## Image authors
+
+Build the application and install its dependencies in [mwaeckerlin/python-build](https://github.com/mwaeckerlin/python-build), then copy the required output into a final stage on this image.
+
+### Entry point
 
 `python` is the entrypoint and `main.py` in `/app` runs by default. Another script is named with `CMD`:
 
@@ -13,6 +17,10 @@ FROM mwaeckerlin/python
 COPY --from=build /app /app
 CMD ["other.py"]
 ```
+
+### Image size
+
+An earlier comparison measured this image at about 51MB and the official Python image at 925MB. Current sizes depend on the selected build and architecture.
 
 ## Development
 

@@ -1,4 +1,5 @@
-# Changelog
+- 2026-12-01 **1.1.3**
+    - Documentation separates runtime usage from development and distinguishes earlier size measurements from current builds
 
 - 2026-11-30 **1.1.2**
     - The architecture of the image is documented, with diagrams
