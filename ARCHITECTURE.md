@@ -12,7 +12,7 @@ A Python image author builds the application in `mwaeckerlin/python-build` and c
 ### 1.2 Quality Goals
 
 1. **Headless:** the image contains Python and its runtime dependencies, with no shell or package manager.
-2. **Complete standard library:** every standard module that loads a shared library finds it.
+2. **Complete standard library:** every standard module that loads a shared library finds it, and `ssl` finds the CA certificates.
 3. **Unprivileged:** the application runs as `somebody` in `/app`.
 
 ### 1.3 Stakeholders
@@ -44,7 +44,7 @@ The build reads the package archive of the [base distribution](#base-distributio
 
 ## 4. Solution Strategy
 
-The build stage installs `python3`, then copies `/usr/bin/python`, `/usr/lib/python*` and every library that `ldd` names for `python` and for each `.so` file of the standard library into `/tmp/root`, with their directories. The final stage copies `/tmp/root` onto `mwaeckerlin/scratch`, which brings the users and switches to `somebody`.
+The build stage installs `python3` and `ca-certificates`, then copies `/usr/bin/python`, `/usr/lib/python*`, the CA certificates in `/etc/ssl/certs`, `/etc/ssl/cert.pem` and `/usr/share/ca-certificates`, and every library that `ldd` names for `python` and for each `.so` file of the standard library into `/tmp/root`, with their directories. The final stage copies `/tmp/root` onto `mwaeckerlin/scratch`, which brings the users and switches to `somebody`.
 
 ## 5. Building Block View
 
@@ -68,12 +68,14 @@ package "mwaeckerlin" {
 }
 package "Base distribution" [[#base-distribution]] {
   [package python3] as pkg
+  [package ca-certificates] as ca
 }
 package "Image registry" [[#image-registry]] {
   [image tags] as tags
 }
 verybase --> build : FROM
 pkg --> build : $PKG_INSTALL python3
+ca --> build : $PKG_INSTALL ca-certificates
 scratch --> final : FROM
 build --> final : /tmp/root
 final --> tags : published by the workflow
@@ -89,6 +91,7 @@ final --> tags : published by the workflow
 | `/usr/bin/python` | the interpreter, entrypoint of the image |
 | `/usr/lib/python*` | the standard library with its compiled modules |
 | the libraries `ldd` names | OpenSSL, SQLite, zlib, libffi and every other library the interpreter and the modules load |
+| `/etc/ssl/cert.pem`, `/etc/ssl/certs`, `/usr/share/ca-certificates` | the CA certificates of `ca-certificates`, at the CA file and CA directory OpenSSL reads by default |
 | `/etc/passwd`, `/etc/group`, `/home/somebody`, `/home/coder` | the users of `mwaeckerlin/scratch` |
 
 | Setting | Value |
@@ -161,6 +164,7 @@ The libraries are read with `ldd` from the interpreter and every `.so` file at b
 | A script uses the native modules | `tests/config-contract.sh`: `ssl`, `sqlite3`, `hashlib`, `zlib` and `ctypes` import, an SQLite database opens |
 | An application starts without `CMD` | `tests/config-contract.sh`: `main.py` runs as `somebody` in `/app` |
 | An application names another script | `tests/config-contract.sh`: `CMD ["other.py"]` runs |
+| An application requests an HTTPS server | `tests/tls-contract.sh`: the default context loads the CA certificates, a public host is verified, a certificate of an unknown CA is rejected |
 
 ## 11. Risks and Technical Debt
 

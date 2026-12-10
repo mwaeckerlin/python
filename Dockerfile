@@ -1,8 +1,9 @@
 FROM mwaeckerlin/very-base AS build
-RUN $PKG_INSTALL python3
+RUN $PKG_INSTALL python3 ca-certificates
 RUN for file in \
     /usr/bin/python \
     /usr/lib/python* \
+    /etc/ssl/certs /etc/ssl/cert.pem /usr/share/ca-certificates \
     $(for f in /usr/bin/python $(find /usr/lib/python* -name '*.so*'); do ldd $f; done 2> /dev/null | sed -n 's,.* \([^ ]*/lib/[^ ]*\) .*,\1,p' | sort | uniq); \
     do \
     path=${file%/*}; \

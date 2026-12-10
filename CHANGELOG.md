@@ -1,3 +1,6 @@
+- 2026-12-10 **1.1.8**
+    - HTTPS requests verify the server certificate: the image carries the CA certificates of `ca-certificates` at the paths OpenSSL reads by default, where before every verified request failed with `CERTIFICATE_VERIFY_FAILED`
+
 - 2026-12-01 **1.1.7**
     - `npm test` tests the image of the build and no longer builds it once more; the second build resolved the parent images again, and when one had been published in between, the pipeline built the whole image a second time
 
